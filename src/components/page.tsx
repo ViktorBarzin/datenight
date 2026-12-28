@@ -49,13 +49,6 @@ export const CATEGORY_TINT: Record<string, string> = {
 	active: "bg-category-active text-category-active-foreground",
 };
 
-/**
- * A native select drawn like the library's Input. The library has no
- * native select yet; its Select is a popup list.
- */
-export const SELECT_CLASS =
-	"h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none md:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
-
 export function pounds(price: number | null): string {
 	return price === null ? "price unknown" : `£${price} for two`;
 }

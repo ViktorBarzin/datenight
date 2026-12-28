@@ -15,9 +15,10 @@ import {
 import { type FormEvent, useEffect, useState } from "react";
 
 import { app } from "#/app.config";
+import { CATEGORY_OPTIONS, Choice } from "#/components/choice";
 import { IdeaCard } from "#/components/idea-card";
-import { Page, SELECT_CLASS, Section } from "#/components/page";
-import { CATEGORIES, CATEGORY_LABELS, type Category } from "#/domain/types";
+import { Page, Section } from "#/components/page";
+import { type Category, isCategory } from "#/domain/types";
 import { memberOnly } from "#/lib/member-loader";
 import { ideaKeys, linkKeys } from "#/lib/query-keys";
 import {
@@ -194,20 +195,14 @@ function AddIdea() {
 					</p>
 					{field("title", "What it is")}
 					{field("venue", "Venue")}
-					<select
-						aria-label="Category"
-						className={SELECT_CLASS}
+					<Choice
+						label="Category"
 						value={form.category}
-						onChange={(e) =>
-							setForm({ ...form, category: e.target.value as Category })
+						options={CATEGORY_OPTIONS}
+						onChange={(next) =>
+							setForm({ ...form, category: isCategory(next) ? next : "food" })
 						}
-					>
-						{CATEGORIES.map((c) => (
-							<option key={c} value={c}>
-								{CATEGORY_LABELS[c]}
-							</option>
-						))}
-					</select>
+					/>
 					{field("activityKind", "Kind of activity, such as pottery class")}
 					<div className="grid grid-cols-3 gap-2">
 						{field("price", "£ for two", { inputMode: "numeric" })}

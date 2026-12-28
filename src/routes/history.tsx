@@ -3,19 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Badge, Button, Card, CardContent, Input } from "@viktorbarzin/ui";
 import { type FormEvent, useState } from "react";
 
-import {
-	CATEGORY_TINT,
-	longDate,
-	Page,
-	SELECT_CLASS,
-	Section,
-} from "#/components/page";
-import {
-	CATEGORIES,
-	CATEGORY_LABELS,
-	type Category,
-	isCategory,
-} from "#/domain/types";
+import { CATEGORY_OPTIONS, Choice, RATING_OPTIONS } from "#/components/choice";
+import { CATEGORY_TINT, longDate, Page, Section } from "#/components/page";
+import { type Category, isCategory } from "#/domain/types";
 import { memberOnly } from "#/lib/member-loader";
 import { historyKeys } from "#/lib/query-keys";
 import {
@@ -248,42 +238,26 @@ function PastDateForm({
 					value={form.venue}
 					onChange={(e) => setForm({ ...form, venue: e.target.value })}
 				/>
-				<select
-					aria-label="Category"
-					className={SELECT_CLASS}
+				<Choice
+					label="Category"
 					value={form.category}
-					onChange={(e) =>
-						setForm({
-							...form,
-							category: isCategory(e.target.value) ? e.target.value : "food",
-						})
+					options={CATEGORY_OPTIONS}
+					onChange={(next) =>
+						setForm({ ...form, category: isCategory(next) ? next : "food" })
 					}
-				>
-					{CATEGORIES.map((c) => (
-						<option key={c} value={c}>
-							{CATEGORY_LABELS[c]}
-						</option>
-					))}
-				</select>
+				/>
 				<Input
 					aria-label="Kind of activity"
 					placeholder="Kind, such as pottery class"
 					value={form.activityKind}
 					onChange={(e) => setForm({ ...form, activityKind: e.target.value })}
 				/>
-				<select
-					aria-label="Rating"
-					className={SELECT_CLASS}
+				<Choice
+					label="Rating"
 					value={form.rating}
-					onChange={(e) => setForm({ ...form, rating: e.target.value })}
-				>
-					<option value="">No rating</option>
-					{[5, 4, 3, 2, 1].map((n) => (
-						<option key={n} value={n}>
-							{"★".repeat(n)}
-						</option>
-					))}
-				</select>
+					options={RATING_OPTIONS}
+					onChange={(next) => setForm({ ...form, rating: next })}
+				/>
 			</div>
 			<div className="flex gap-2">
 				<Button size="sm" type="submit" disabled={save.isPending}>
