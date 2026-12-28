@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CLIENT_ID_HEADER, clientId } from "@viktorbarzin/realtime/client";
+import { Badge, Button } from "@viktorbarzin/ui";
 import {
 	type PointerEvent as ReactPointerEvent,
 	useCallback,
@@ -9,8 +10,7 @@ import {
 	useState,
 } from "react";
 
-import { CATEGORY_TINT, pounds, Shell } from "#/components/shell";
-import { Button } from "#/components/ui/button";
+import { CATEGORY_TINT, Page, pounds } from "#/components/page";
 import { CATEGORY_LABELS, isCategory } from "#/domain/types";
 import { memberOnly } from "#/lib/member-loader";
 import { deckKeys, ideaKeys } from "#/lib/query-keys";
@@ -28,7 +28,6 @@ const THRESHOLD = 110;
 type Direction = "like" | "pass";
 
 function SwipePage() {
-	const status = Route.useLoaderData();
 	const queryClient = useQueryClient();
 	const deck = useQuery({ queryKey: deckKeys.all, queryFn: () => getDeck() });
 	// Swiped this visit, so a refetch never shows them again before the server catches up.
@@ -120,24 +119,20 @@ function SwipePage() {
 	const left = Math.max(0, (deck.data?.left ?? 0) - gone.length);
 
 	return (
-		<Shell
-			signOutUrl={status.signOutUrl}
-			username={status.username}
-			admin={status.admin}
-		>
-			<main
+		<Page title="Swipe">
+			<div
 				className="mx-auto flex w-full max-w-md flex-col gap-4 overflow-x-clip"
 				data-testid="swipe"
 			>
 				<p className="text-sm text-muted-foreground">
 					Swipe right if you would go, left if not. Likes come first on Monday.
 				</p>
-				<div className="relative h-[min(34rem,calc(100dvh-15rem))] min-h-[24rem]">
+				<div className="relative h-[min(34rem,calc(100dvh-20rem-var(--ui-tabbar-height)))] min-h-[24rem]">
 					{deck.isPending ? (
 						<p className="text-muted-foreground">Loading...</p>
 					) : !top ? (
 						<div className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-6 text-center">
-							<p className="font-serif text-xl">You have seen everything.</p>
+							<p className="font-heading text-xl">You have seen everything.</p>
 							<p className="text-sm text-muted-foreground">
 								{deck.data?.refilling || send.data?.refilling
 									? "The scout is looking for more. New ideas show here in a few minutes."
@@ -191,8 +186,8 @@ function SwipePage() {
 				>
 					{left} left to swipe · arrow keys work too
 				</p>
-			</main>
-		</Shell>
+			</div>
+		</Page>
 	);
 }
 
@@ -260,7 +255,7 @@ function Card({
 
 	return (
 		<article
-			className="absolute inset-0 flex touch-pan-y select-none flex-col overflow-hidden rounded-2xl border bg-background shadow-lg"
+			className="absolute inset-0 flex touch-pan-y select-none flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg"
 			style={style}
 			onPointerDown={down}
 			onPointerMove={move}
@@ -284,7 +279,7 @@ function Card({
 						className="h-full w-full object-cover"
 					/>
 				) : (
-					<div className="flex h-full items-center justify-center p-6 text-center font-serif text-2xl text-muted-foreground">
+					<div className="flex h-full items-center justify-center p-6 text-center font-heading text-2xl text-muted-foreground">
 						{idea.venue}
 					</div>
 				)}
@@ -293,19 +288,19 @@ function Card({
 						{photos.map((p, i) => (
 							<span
 								key={p}
-								className={`h-1 flex-1 rounded-full ${i === photo ? "bg-white" : "bg-white/40"}`}
+								className={`h-1 flex-1 rounded-full ${i === photo ? "bg-on-photo" : "bg-on-photo/40"}`}
 							/>
 						))}
 					</div>
 				) : null}
 				<span
-					className="absolute top-6 left-4 rotate-[-12deg] rounded-md border-4 border-emerald-500 px-2 py-1 text-2xl font-bold text-emerald-500"
+					className="absolute top-6 left-4 rotate-[-12deg] rounded-md border-4 border-like px-2 py-1 text-2xl font-bold text-like"
 					style={{ opacity: likeShow }}
 				>
 					LIKE
 				</span>
 				<span
-					className="absolute top-6 right-4 rotate-[12deg] rounded-md border-4 border-rose-500 px-2 py-1 text-2xl font-bold text-rose-500"
+					className="absolute top-6 right-4 rotate-[12deg] rounded-md border-4 border-pass px-2 py-1 text-2xl font-bold text-pass"
 					style={{ opacity: passShow }}
 				>
 					PASS
@@ -313,21 +308,15 @@ function Card({
 			</div>
 			<div className="flex shrink-0 flex-col gap-1.5 p-4">
 				<div className="flex flex-wrap items-center gap-2 text-xs">
-					<span
-						className={`rounded-full px-2 py-0.5 font-medium ${CATEGORY_TINT[idea.category] ?? "bg-muted"}`}
-					>
+					<Badge variant="secondary" className={CATEGORY_TINT[idea.category]}>
 						{label}
-					</span>
-					{idea.splurge ? (
-						<span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-							Splurge
-						</span>
-					) : null}
+					</Badge>
+					{idea.splurge ? <Badge variant="outline">Splurge</Badge> : null}
 					<span className="ml-auto text-muted-foreground">
 						{pounds(idea.priceGbp)}
 					</span>
 				</div>
-				<h2 className="font-serif text-xl leading-snug font-semibold">
+				<h2 className="font-heading text-xl leading-snug font-semibold">
 					{idea.title}
 				</h2>
 				<p className="text-sm text-muted-foreground">

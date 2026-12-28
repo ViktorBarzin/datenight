@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Badge, Button, Card, CardContent, Input } from "@viktorbarzin/ui";
 import { type FormEvent, useState } from "react";
 
-import { CATEGORY_TINT, longDate, Section, Shell } from "#/components/shell";
-import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
+import {
+	CATEGORY_TINT,
+	longDate,
+	Page,
+	SELECT_CLASS,
+	Section,
+} from "#/components/page";
 import {
 	CATEGORIES,
 	CATEGORY_LABELS,
@@ -25,7 +30,6 @@ export const Route = createFileRoute("/history")({
 });
 
 function HistoryPage() {
-	const status = Route.useLoaderData();
 	const history = useQuery({
 		queryKey: historyKeys.all,
 		queryFn: () => getHistory(),
@@ -33,98 +37,93 @@ function HistoryPage() {
 	const [showAll, setShowAll] = useState(false);
 
 	return (
-		<Shell
-			signOutUrl={status.signOutUrl}
-			username={status.username}
-			admin={status.admin}
-		>
-			<main className="flex flex-col gap-8">
-				{history.isPending ? (
-					<p className="text-muted-foreground">Loading...</p>
-				) : history.isError ? (
-					<p role="alert">Could not load history.</p>
-				) : (
-					<>
-						<Section
-							title={`Were these dates? (${history.data.candidates.length})`}
-						>
-							<p className="text-sm text-muted-foreground">
-								Found in your calendar, bank and photos. Confirm the dates so
-								they never come back as ideas.
+		<Page title="History">
+			{history.isPending ? (
+				<p className="text-muted-foreground">Loading...</p>
+			) : history.isError ? (
+				<p role="alert">Could not load history.</p>
+			) : (
+				<>
+					<Section
+						title={`Were these dates? (${history.data.candidates.length})`}
+					>
+						<p className="text-sm text-muted-foreground">
+							Found in your calendar, bank and photos. Confirm the dates so they
+							never come back as ideas.
+						</p>
+						{history.data.candidates.length === 0 ? (
+							<p className="text-muted-foreground">
+								Nothing to check. "Refresh history" on This week looks again.
 							</p>
-							{history.data.candidates.length === 0 ? (
-								<p className="text-muted-foreground">
-									Nothing to check. "Refresh history" on This week looks again.
-								</p>
-							) : (
-								(showAll
-									? history.data.candidates
-									: history.data.candidates.slice(0, 15)
-								).map((c) => (
-									<Candidate
-										key={c.on}
-										on={c.on}
-										venueGuess={c.venueGuess}
-										evidence={c.evidence}
-									/>
-								))
-							)}
-							{!showAll && history.data.candidates.length > 15 ? (
-								<Button
-									variant="ghost"
-									className="self-start"
-									onClick={() => setShowAll(true)}
-								>
-									Show all {history.data.candidates.length}
-								</Button>
-							) : null}
-						</Section>
+						) : (
+							(showAll
+								? history.data.candidates
+								: history.data.candidates.slice(0, 15)
+							).map((c) => (
+								<Candidate
+									key={c.on}
+									on={c.on}
+									venueGuess={c.venueGuess}
+									evidence={c.evidence}
+								/>
+							))
+						)}
+						{!showAll && history.data.candidates.length > 15 ? (
+							<Button
+								variant="ghost"
+								className="self-start"
+								onClick={() => setShowAll(true)}
+							>
+								Show all {history.data.candidates.length}
+							</Button>
+						) : null}
+					</Section>
 
-						<Section title="Add a past date">
-							<PastDateForm on="" venue="" submitLabel="Add" />
-						</Section>
+					<Section title="Add a past date">
+						<PastDateForm on="" venue="" submitLabel="Add" />
+					</Section>
 
-						<Section title={`Past dates (${history.data.past.length})`}>
-							{history.data.past.length === 0 ? (
-								<p className="text-muted-foreground">None yet.</p>
-							) : (
-								<ul className="flex flex-col divide-y rounded-lg border">
-									{history.data.past.map((d) => (
-										<li
-											key={d.id}
-											className="flex flex-wrap items-baseline gap-x-3 gap-y-1 p-3 text-sm"
+					<Section title={`Past dates (${history.data.past.length})`}>
+						{history.data.past.length === 0 ? (
+							<p className="text-muted-foreground">None yet.</p>
+						) : (
+							<ul className="flex flex-col divide-y rounded-xl border">
+								{history.data.past.map((d) => (
+									<li
+										key={d.id}
+										className="flex flex-wrap items-baseline gap-x-3 gap-y-1 p-3 text-sm"
+									>
+										<span className="w-28 shrink-0 text-muted-foreground">
+											{d.on}
+										</span>
+										<span className="font-medium">{d.venue}</span>
+										<Badge
+											variant="secondary"
+											className={CATEGORY_TINT[d.category]}
 										>
-											<span className="w-28 shrink-0 text-muted-foreground">
-												{d.on}
+											{d.activityKind}
+										</Badge>
+										{d.rating !== null ? (
+											<span className="text-primary">
+												{"★".repeat(d.rating)}
 											</span>
-											<span className="font-medium">{d.venue}</span>
-											<span
-												className={`rounded-full px-2 py-0.5 text-xs ${CATEGORY_TINT[d.category] ?? "bg-muted"}`}
-											>
-												{d.activityKind}
+										) : null}
+										{d.status === "booked" ? (
+											<span className="text-primary">booked</span>
+										) : null}
+										{d.ratingNote ? (
+											<span className="basis-full text-muted-foreground">
+												{d.ratingNote}
 											</span>
-											{d.rating !== null ? (
-												<span className="text-primary">
-													{"★".repeat(d.rating)}
-												</span>
-											) : null}
-											{d.status === "booked" ? (
-												<span className="text-primary">booked</span>
-											) : null}
-											{d.ratingNote ? (
-												<span className="basis-full text-muted-foreground">
-													{d.ratingNote}
-												</span>
-											) : null}
-										</li>
-									))}
-								</ul>
-							)}
-						</Section>
-					</>
-				)}
-			</main>
-		</Shell>
+										) : null}
+									</li>
+								))}
+							</ul>
+						)}
+					</Section>
+				</>
+			)}
+		</Page>
 	);
 }
 
@@ -145,45 +144,44 @@ function Candidate({
 			queryClient.invalidateQueries({ queryKey: historyKeys.all }),
 	});
 	return (
-		<div
-			className="flex flex-col gap-2 rounded-lg border p-4"
-			data-testid="candidate"
-		>
-			<p className="font-medium">
-				{longDate(on)}{" "}
-				<span className="text-muted-foreground">{on.slice(0, 4)}</span>
-			</p>
-			<ul className="flex flex-col gap-1 text-sm">
-				{evidence.map((e) => (
-					<li key={`${e.source}-${e.text}`}>
-						<span className="text-muted-foreground">{e.source}: </span>
-						{e.text}
-					</li>
-				))}
-			</ul>
-			{confirming ? (
-				<PastDateForm
-					on={on}
-					venue={venueGuess}
-					submitLabel="Confirm"
-					onCancel={() => setConfirming(false)}
-				/>
-			) : (
-				<div className="flex gap-2">
-					<Button size="sm" onClick={() => setConfirming(true)}>
-						Yes, a date
-					</Button>
-					<Button
-						size="sm"
-						variant="secondary"
-						disabled={dismiss.isPending}
-						onClick={() => dismiss.mutate()}
-					>
-						No
-					</Button>
-				</div>
-			)}
-		</div>
+		<Card data-testid="candidate">
+			<CardContent className="flex flex-col gap-2">
+				<p className="font-medium">
+					{longDate(on)}{" "}
+					<span className="text-muted-foreground">{on.slice(0, 4)}</span>
+				</p>
+				<ul className="flex flex-col gap-1 text-sm">
+					{evidence.map((e) => (
+						<li key={`${e.source}-${e.text}`}>
+							<span className="text-muted-foreground">{e.source}: </span>
+							{e.text}
+						</li>
+					))}
+				</ul>
+				{confirming ? (
+					<PastDateForm
+						on={on}
+						venue={venueGuess}
+						submitLabel="Confirm"
+						onCancel={() => setConfirming(false)}
+					/>
+				) : (
+					<div className="flex gap-2">
+						<Button size="sm" onClick={() => setConfirming(true)}>
+							Yes, a date
+						</Button>
+						<Button
+							size="sm"
+							variant="secondary"
+							disabled={dismiss.isPending}
+							onClick={() => dismiss.mutate()}
+						>
+							No
+						</Button>
+					</div>
+				)}
+			</CardContent>
+		</Card>
 	);
 }
 
@@ -252,7 +250,7 @@ function PastDateForm({
 				/>
 				<select
 					aria-label="Category"
-					className="h-9 rounded-md border bg-transparent px-3 text-sm"
+					className={SELECT_CLASS}
 					value={form.category}
 					onChange={(e) =>
 						setForm({
@@ -275,7 +273,7 @@ function PastDateForm({
 				/>
 				<select
 					aria-label="Rating"
-					className="h-9 rounded-md border bg-transparent px-3 text-sm"
+					className={SELECT_CLASS}
 					value={form.rating}
 					onChange={(e) => setForm({ ...form, rating: e.target.value })}
 				>

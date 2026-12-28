@@ -2,13 +2,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CLIENT_ID_HEADER, clientId } from "@viktorbarzin/realtime/client";
 import { useRealtimeInvalidation } from "@viktorbarzin/realtime/react";
+import {
+	Badge,
+	Button,
+	Card,
+	CardContent,
+	Input,
+	Tabs,
+	TabsList,
+	TabsTrigger,
+} from "@viktorbarzin/ui";
 import { type FormEvent, useEffect, useState } from "react";
 
 import { app } from "#/app.config";
 import { IdeaCard } from "#/components/idea-card";
-import { Section, Shell } from "#/components/shell";
-import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
+import { Page, SELECT_CLASS, Section } from "#/components/page";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "#/domain/types";
 import { memberOnly } from "#/lib/member-loader";
 import { ideaKeys, linkKeys } from "#/lib/query-keys";
@@ -52,70 +60,64 @@ function IdeasPage() {
 	});
 
 	return (
-		<Shell
-			signOutUrl={status.signOutUrl}
-			username={status.username}
-			admin={status.admin}
-		>
-			<main className="flex flex-col gap-8">
-				<PasteLink />
-				<AddIdea />
-				<Section title="Ideas">
-					<div className="flex flex-wrap gap-2" role="tablist">
+		<Page title="Ideas">
+			<PasteLink />
+			<AddIdea />
+			<Section title="Ideas">
+				<Tabs
+					value={tab}
+					onValueChange={(v: (typeof TABS)[number]["status"]) => setTab(v)}
+				>
+					<TabsList className="h-auto w-full flex-wrap">
 						{TABS.map((t) => (
-							<Button
-								key={t.status}
-								size="sm"
-								role="tab"
-								aria-selected={tab === t.status}
-								variant={tab === t.status ? "default" : "secondary"}
-								onClick={() => setTab(t.status)}
-							>
+							<TabsTrigger key={t.status} value={t.status}>
 								{t.label}
-							</Button>
+							</TabsTrigger>
+						))}
+					</TabsList>
+				</Tabs>
+				{list.isPending ? (
+					<p className="text-muted-foreground">Loading...</p>
+				) : list.isError ? (
+					<p role="alert">Could not load ideas.</p>
+				) : (
+					<div className="flex flex-col gap-3" data-testid="ideas">
+						{list.data.length === 0 ? (
+							<p className="text-muted-foreground" data-testid="no-ideas">
+								None here.
+							</p>
+						) : null}
+						{list.data.map((idea) => (
+							<IdeaCard key={idea.id} idea={idea}>
+								{tab === "open" ? (
+									<Button
+										variant="link"
+										size="sm"
+										className="h-auto px-0 text-muted-foreground"
+										onClick={() =>
+											change.mutate({ id: idea.id, status: "dismissed" })
+										}
+									>
+										Not for us
+									</Button>
+								) : tab === "dismissed" ? (
+									<Button
+										variant="link"
+										size="sm"
+										className="h-auto px-0 text-muted-foreground"
+										onClick={() =>
+											change.mutate({ id: idea.id, status: "open" })
+										}
+									>
+										Bring back
+									</Button>
+								) : null}
+							</IdeaCard>
 						))}
 					</div>
-					{list.isPending ? (
-						<p className="text-muted-foreground">Loading...</p>
-					) : list.isError ? (
-						<p role="alert">Could not load ideas.</p>
-					) : (
-						<div className="flex flex-col gap-3" data-testid="ideas">
-							{list.data.length === 0 ? (
-								<p className="text-muted-foreground" data-testid="no-ideas">
-									None here.
-								</p>
-							) : null}
-							{list.data.map((idea) => (
-								<IdeaCard key={idea.id} idea={idea}>
-									{tab === "open" ? (
-										<button
-											type="button"
-											className="text-muted-foreground underline underline-offset-4"
-											onClick={() =>
-												change.mutate({ id: idea.id, status: "dismissed" })
-											}
-										>
-											Not for us
-										</button>
-									) : tab === "dismissed" ? (
-										<button
-											type="button"
-											className="text-muted-foreground underline underline-offset-4"
-											onClick={() =>
-												change.mutate({ id: idea.id, status: "open" })
-											}
-										>
-											Bring back
-										</button>
-									) : null}
-								</IdeaCard>
-							))}
-						</div>
-					)}
-				</Section>
-			</main>
-		</Shell>
+				)}
+			</Section>
+		</Page>
 	);
 }
 
@@ -184,55 +186,60 @@ function AddIdea() {
 			</Button>
 		);
 	return (
-		<form
-			className="flex flex-col gap-2 rounded-lg border p-4"
-			onSubmit={submit}
-		>
-			<p className="text-sm text-muted-foreground">
-				Or forward the link to Muse on WhatsApp.
-			</p>
-			{field("title", "What it is")}
-			{field("venue", "Venue")}
-			<select
-				aria-label="Category"
-				className="h-9 rounded-md border bg-transparent px-3 text-sm"
-				value={form.category}
-				onChange={(e) =>
-					setForm({ ...form, category: e.target.value as Category })
-				}
-			>
-				{CATEGORIES.map((c) => (
-					<option key={c} value={c}>
-						{CATEGORY_LABELS[c]}
-					</option>
-				))}
-			</select>
-			{field("activityKind", "Kind of activity, such as pottery class")}
-			<div className="grid grid-cols-3 gap-2">
-				{field("price", "£ for two", { inputMode: "numeric" })}
-				{field("area", "Area")}
-				{field("postcode", "Postcode")}
-			</div>
-			{field("url", "Link")}
-			<div className="flex gap-2">
-				<Button type="submit" disabled={save.isPending}>
-					Save
-				</Button>
-				<Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-					Cancel
-				</Button>
-			</div>
-			{save.data ? (
-				<p className="text-sm">
-					{save.data.repeats > 0
-						? "You did that before; it stays out of the shortlist."
-						: "Saved."}
-				</p>
-			) : null}
-			{save.isError ? (
-				<p className="text-sm text-destructive">Could not save it.</p>
-			) : null}
-		</form>
+		<Card>
+			<CardContent>
+				<form className="flex flex-col gap-2" onSubmit={submit}>
+					<p className="text-sm text-muted-foreground">
+						Or forward the link to Muse on WhatsApp.
+					</p>
+					{field("title", "What it is")}
+					{field("venue", "Venue")}
+					<select
+						aria-label="Category"
+						className={SELECT_CLASS}
+						value={form.category}
+						onChange={(e) =>
+							setForm({ ...form, category: e.target.value as Category })
+						}
+					>
+						{CATEGORIES.map((c) => (
+							<option key={c} value={c}>
+								{CATEGORY_LABELS[c]}
+							</option>
+						))}
+					</select>
+					{field("activityKind", "Kind of activity, such as pottery class")}
+					<div className="grid grid-cols-3 gap-2">
+						{field("price", "£ for two", { inputMode: "numeric" })}
+						{field("area", "Area")}
+						{field("postcode", "Postcode")}
+					</div>
+					{field("url", "Link")}
+					<div className="flex gap-2">
+						<Button type="submit" disabled={save.isPending}>
+							Save
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							onClick={() => setOpen(false)}
+						>
+							Cancel
+						</Button>
+					</div>
+					{save.data ? (
+						<p className="text-sm">
+							{save.data.repeats > 0
+								? "You did that before; it stays out of the shortlist."
+								: "Saved."}
+						</p>
+					) : null}
+					{save.isError ? (
+						<p className="text-sm text-destructive">Could not save it.</p>
+					) : null}
+				</form>
+			</CardContent>
+		</Card>
 	);
 }
 
@@ -318,7 +325,7 @@ function PasteLink() {
 			</form>
 			{links.data && links.data.length > 0 ? (
 				<ul
-					className="flex flex-col divide-y rounded-lg border text-sm"
+					className="flex flex-col divide-y rounded-xl border text-sm"
 					data-testid="links"
 				>
 					{links.data.map((l) => (
@@ -326,17 +333,17 @@ function PasteLink() {
 							key={l.id}
 							className="flex flex-wrap items-baseline gap-x-2 gap-y-1 p-3"
 						>
-							<span
-								className={`rounded-full px-2 py-0.5 text-xs ${
+							<Badge
+								variant={
 									l.status === "done"
-										? "bg-primary/10 text-primary"
+										? "default"
 										: l.status === "failed" || l.status === "not_found"
-											? "bg-destructive/10 text-destructive"
-											: "bg-muted"
-								}`}
+											? "destructive"
+											: "secondary"
+								}
 							>
 								{LINK_STATUS[l.status] ?? l.status}
-							</span>
+							</Badge>
 							<span className="font-medium">
 								{l.ideaTitle ?? new URL(l.url).hostname}
 							</span>
@@ -349,13 +356,14 @@ function PasteLink() {
 								</span>
 							) : null}
 							{l.status === "failed" || l.status === "not_found" ? (
-								<button
-									type="button"
-									className="text-primary underline underline-offset-4"
+								<Button
+									variant="link"
+									size="sm"
+									className="h-auto px-0"
 									onClick={() => again.mutate(l.id)}
 								>
 									Try again
-								</button>
+								</Button>
 							) : null}
 						</li>
 					))}

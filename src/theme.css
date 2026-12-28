@@ -1,0 +1,61 @@
+/*
+ * Date Night takes the library's neutral theme and Geist font. This file
+ * holds only the colours with a meaning in the domain: one tint per Idea
+ * category, the Like and Pass stamps on a Swipe card, and the photo dots
+ * drawn over a photo. Markup uses them as theme colours, for example
+ * `bg-category-food text-category-food-foreground` or `text-like`.
+ *
+ * The dark values go in both dark blocks: the first is a person's dark
+ * choice, the second a dark device with no choice.
+ */
+:root {
+	--category-shows: #f3e1f0;
+	--category-shows-foreground: #6b2460;
+	--category-food: #fbe7d6;
+	--category-food-foreground: #7a3b0d;
+	--category-classes: #e2efe4;
+	--category-classes-foreground: #285d34;
+	--category-active: #e0ebf5;
+	--category-active-foreground: #21507a;
+	--like: #10b981;
+	--pass: #f43f5e;
+	--on-photo: #ffffff;
+}
+
+:root[data-theme="dark"] {
+	--category-shows: #3a1a35;
+	--category-shows-foreground: #f1c6ea;
+	--category-food: #3a2414;
+	--category-food-foreground: #f6cfac;
+	--category-classes: #18301d;
+	--category-classes-foreground: #bfe3c6;
+	--category-active: #15283a;
+	--category-active-foreground: #bcd6ef;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--category-shows: #3a1a35;
+		--category-shows-foreground: #f1c6ea;
+		--category-food: #3a2414;
+		--category-food-foreground: #f6cfac;
+		--category-classes: #18301d;
+		--category-classes-foreground: #bfe3c6;
+		--category-active: #15283a;
+		--category-active-foreground: #bcd6ef;
+	}
+}
+
+@theme inline {
+	--color-category-shows: var(--category-shows);
+	--color-category-shows-foreground: var(--category-shows-foreground);
+	--color-category-food: var(--category-food);
+	--color-category-food-foreground: var(--category-food-foreground);
+	--color-category-classes: var(--category-classes);
+	--color-category-classes-foreground: var(--category-classes-foreground);
+	--color-category-active: var(--category-active);
+	--color-category-active-foreground: var(--category-active-foreground);
+	--color-like: var(--like);
+	--color-pass: var(--pass);
+	--color-on-photo: var(--on-photo);
+}

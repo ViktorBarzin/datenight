@@ -29,7 +29,7 @@ export function Gallery({
 				loading="lazy"
 				referrerPolicy="no-referrer"
 				onError={() => main && drop(main)}
-				className="aspect-[16/10] w-full rounded-t-lg bg-muted object-cover"
+				className="aspect-[16/10] w-full bg-muted object-cover"
 			/>
 			{shown.length > 1 ? (
 				<div className="flex gap-1.5 overflow-x-auto px-4 pb-1">

@@ -1,7 +1,9 @@
+import { Badge, Card } from "@viktorbarzin/ui";
+
 import { CATEGORY_LABELS, isCategory } from "#/domain/types";
 import type { IdeaView } from "#/server/week.server";
 import { Gallery } from "./gallery";
-import { CATEGORY_TINT, pounds } from "./shell";
+import { CATEGORY_TINT, pounds } from "./page";
 
 /** One Idea, as the Shortlist and the Ideas page show it. */
 export function IdeaCard({
@@ -17,10 +19,7 @@ export function IdeaCard({
 		? CATEGORY_LABELS[idea.category]
 		: idea.category;
 	return (
-		<article
-			className="flex flex-col gap-2 rounded-lg border bg-white/70 p-4 dark:bg-white/5 shadow-[0_1px_0_rgba(0,0,0,0.03)]"
-			data-testid="idea"
-		>
+		<Card className="gap-2 p-4" data-testid="idea">
 			<Gallery photos={idea.photos} title={idea.title} />
 			<div className="flex flex-wrap items-center gap-2 text-xs">
 				{index !== undefined ? (
@@ -28,26 +27,16 @@ export function IdeaCard({
 						{index}
 					</span>
 				) : null}
-				<span
-					className={`rounded-full px-2 py-0.5 font-medium ${CATEGORY_TINT[idea.category] ?? "bg-muted"}`}
-				>
+				<Badge variant="secondary" className={CATEGORY_TINT[idea.category]}>
 					{label}
-				</span>
-				{idea.splurge ? (
-					<span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-						Splurge
-					</span>
-				) : null}
-				{idea.saved ? (
-					<span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
-						Saved by you
-					</span>
-				) : null}
+				</Badge>
+				{idea.splurge ? <Badge variant="outline">Splurge</Badge> : null}
+				{idea.saved ? <Badge variant="secondary">Saved by you</Badge> : null}
 				<span className="ml-auto text-muted-foreground">
 					{pounds(idea.priceGbp)}
 				</span>
 			</div>
-			<h3 className="font-serif text-lg leading-snug font-semibold">
+			<h3 className="font-heading text-lg leading-snug font-semibold">
 				{idea.title}
 			</h3>
 			<p className="text-sm text-muted-foreground">
@@ -74,6 +63,6 @@ export function IdeaCard({
 				) : null}
 				{children}
 			</div>
-		</article>
+		</Card>
 	);
 }

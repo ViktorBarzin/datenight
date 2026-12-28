@@ -17,6 +17,7 @@ on WhatsApp and books the Idea the Owner picks
 | Links the Owner sends in, and photos for each Idea | `src/server/{links,photos}.server.ts`, `src/domain/photos.ts` |
 | The API Muse calls, and its brief | `src/server/muse.server.ts`, `/muse/brief` |
 | Settings, all optional | `dateNightSettings()` in `src/server/env.server.ts` |
+| The look: components, theme, light and dark, the App shell | `@viktorbarzin/ui`; the app's own colours in `src/theme.css`, the navigation in `src/routes/__root.tsx` |
 
 Every Sunday the pod refreshes history at 19:00 and runs the scout at 20:00
 London time (`SCHEDULER=on`). The scout is the `date-scout` agent in

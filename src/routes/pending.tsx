@@ -1,8 +1,9 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { Button, buttonVariants, cn, Spinner } from "@viktorbarzin/ui";
+import { SignInPage, WaitingPage } from "@viktorbarzin/ui/patterns";
 import { useState } from "react";
 
 import { app } from "#/app.config";
-import { Button } from "#/components/ui/button";
 import { getAccessStatus, recheckAccess } from "#/server/access.functions";
 
 /**
@@ -32,51 +33,67 @@ function PendingPage() {
 		await router.invalidate();
 	}
 
-	return (
-		<main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-6">
-			<h1 className="text-2xl font-semibold">{app.displayName}</h1>
-			{!status.signedIn ? (
-				<>
-					<p className="text-muted-foreground">
-						Sign in to use {app.displayName}.
-					</p>
-					<Button asChild className="self-start">
-						<a href={status.signInUrl}>Sign in</a>
-					</Button>
-				</>
-			) : status.member ? (
-				<>
-					<p data-testid="access-granted">
+	if (!status.signedIn)
+		return (
+			<SignInPage
+				appName={app.displayName}
+				title={`Welcome to ${app.displayName}`}
+				description={`Sign in to use ${app.displayName}.`}
+				signInHref={status.signInUrl}
+			/>
+		);
+
+	if (status.member)
+		return (
+			<WaitingPage
+				appName={app.displayName}
+				title="You have access"
+				text={
+					<span data-testid="access-granted">
 						You have access, {status.username}.
-					</p>
-					<Button asChild className="self-start">
-						<a href="/">Open {app.displayName}</a>
-					</Button>
-				</>
-			) : (
+					</span>
+				}
+				action={
+					<a
+						href="/"
+						className={cn(buttonVariants(), "w-full max-md:min-h-11")}
+					>
+						Open {app.displayName}
+					</a>
+				}
+			/>
+		);
+
+	return (
+		<WaitingPage
+			appName={app.displayName}
+			text={
+				<span data-testid="access-pending">
+					You are signed in as <strong>{status.username}</strong>. Your request
+					to use {app.displayName} is waiting for an admin to approve it.
+					{status.requestedAt
+						? ` Requested ${new Date(status.requestedAt).toLocaleString()}.`
+						: null}
+				</span>
+			}
+			signOutHref={status.signOutUrl ?? undefined}
+			action={
 				<>
-					<p data-testid="access-pending">
-						You are signed in as <strong>{status.username}</strong>. Your
-						request to use {app.displayName} is waiting for an admin to approve
-						it.
-					</p>
-					{status.requestedAt ? (
-						<p className="text-sm text-muted-foreground">
-							Requested {new Date(status.requestedAt).toLocaleString()}
-						</p>
-					) : null}
 					{stillWaiting ? (
 						<output className="text-sm text-muted-foreground">
 							Not approved yet.
 						</output>
 					) : null}
-					<div className="flex gap-3">
-						<Button onClick={checkAgain} disabled={checking}>
-							{checking ? "Checking..." : "Check again"}
-						</Button>
-					</div>
+					<Button
+						onClick={checkAgain}
+						disabled={checking}
+						className="w-full max-md:min-h-11"
+					>
+						{checking ? <Spinner /> : null}
+						Check again
+					</Button>
 				</>
-			)}
-		</main>
+			}
+		/>
 	);
 }
