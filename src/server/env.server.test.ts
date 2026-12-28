@@ -261,11 +261,14 @@ describe("connection budget", () => {
 		["nano", "2", 1, false],
 		["small", "4", 1, true],
 		["medium", "8", 3, true],
-	] as const)("%s (limit %s): pool %d, realtime %p", (_size, limit, poolMax, realtime) => {
-		setEnv({ CLOUD_DATABASE_CONNECTION_LIMIT: limit });
-		expect(connectionBudget().poolMax).toBe(poolMax);
-		expect(realtimeEnabled()).toBe(realtime);
-	});
+	] as const)(
+		"%s (limit %s): pool %d, realtime %p",
+		(_size, limit, poolMax, realtime) => {
+			setEnv({ CLOUD_DATABASE_CONNECTION_LIMIT: limit });
+			expect(connectionBudget().poolMax).toBe(poolMax);
+			expect(realtimeEnabled()).toBe(realtime);
+		},
+	);
 
 	test("CLOUD_DATABASE_POOL_SIZE sets the pool, with realtime on top", () => {
 		setEnv({
