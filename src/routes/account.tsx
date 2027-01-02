@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { buttonVariants, cn, Field, FieldLabel } from "@viktorbarzin/ui";
 import { ModeSwitch } from "@viktorbarzin/ui/mode";
 import { SettingsSection } from "@viktorbarzin/ui/patterns";
@@ -8,8 +8,7 @@ import { getAccessStatus } from "#/server/access.functions";
 
 /**
  * The person's account: who is signed in, sign-out and the colour mode
- * (light, dark or the device's, remembered in this browser). Admins also
- * get the way to the admin page here: the phone tab bar has no room for it.
+ * (light, dark or the device's, remembered in this browser).
  */
 export const Route = createFileRoute("/account")({
 	loader: async () => {
@@ -33,26 +32,13 @@ function AccountPage() {
 							href={status.signOutUrl}
 							className={cn(
 								buttonVariants({ variant: "outline" }),
-								"self-start max-md:min-h-11",
+								"self-start",
 							)}
 						>
 							Sign out
 						</a>
 					) : null}
 				</SettingsSection>
-				{status.admin ? (
-					<SettingsSection title="Admin">
-						<Link
-							to="/admin"
-							className={cn(
-								buttonVariants({ variant: "outline" }),
-								"self-start max-md:min-h-11",
-							)}
-						>
-							Open admin
-						</Link>
-					</SettingsSection>
-				) : null}
 				<SettingsSection title="Appearance">
 					<Field orientation="horizontal">
 						<FieldLabel>Colour mode</FieldLabel>

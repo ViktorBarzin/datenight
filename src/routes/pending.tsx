@@ -54,10 +54,7 @@ function PendingPage() {
 					</span>
 				}
 				action={
-					<a
-						href="/"
-						className={cn(buttonVariants(), "w-full max-md:min-h-11")}
-					>
+					<a href="/" className={cn(buttonVariants(), "w-full")}>
 						Open {app.displayName}
 					</a>
 				}
@@ -84,11 +81,7 @@ function PendingPage() {
 							Not approved yet.
 						</output>
 					) : null}
-					<Button
-						onClick={checkAgain}
-						disabled={checking}
-						className="w-full max-md:min-h-11"
-					>
+					<Button onClick={checkAgain} disabled={checking} className="w-full">
 						{checking ? <Spinner /> : null}
 						Check again
 					</Button>

@@ -88,3 +88,20 @@ test("the approval page refuses a member who is not an admin", async ({
 	);
 	await expect(page.getByRole("alert")).toContainText("admins only");
 });
+
+test("an admin on a phone reaches the admin page through the More tab", async ({
+	browser,
+}) => {
+	await addUser("phone-boss@example.com", [app.adminsGroup]);
+	const page = await signedInPage(browser, "phone-boss@example.com");
+	await page.setViewportSize({ width: 390, height: 844 });
+	const tabs = page.getByRole("navigation", { name: "Main" });
+	await tabs.getByRole("button", { name: "More" }).click();
+	await page.getByRole("dialog").getByRole("link", { name: "Admin" }).click();
+	await expect(page).toHaveURL(/\/admin$/);
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(tabs.getByRole("button", { name: "More" })).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
+});

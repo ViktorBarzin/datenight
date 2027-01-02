@@ -65,9 +65,7 @@ function navItems(pathname: string, admin: boolean): NavItem[] {
 		{ label: "Ideas", icon: LightbulbIcon, to: "/ideas" },
 		{ label: "History", icon: HistoryIcon, to: "/history" },
 		{ label: "Account", icon: UserIcon, to: "/account" },
-		...(admin
-			? [{ label: "Admin", icon: ShieldIcon, to: "/admin", phone: false }]
-			: []),
+		...(admin ? [{ label: "Admin", icon: ShieldIcon, to: "/admin" }] : []),
 	];
 	return items.map((item) => ({
 		...item,
